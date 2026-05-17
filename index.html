@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sunset Study Planner</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Poppins,sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  padding:20px;
+
+  /* 🌅 sunset background */
+  background: linear-gradient(135deg,#ff9a9e,#fad0c4,#fbc2eb,#a18cd1);
+  background-size:300% 300%;
+  animation: bgMove 10s ease infinite;
+}
+
+@keyframes bgMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+.app{
+  width:900px;
+  display:grid;
+  grid-template-columns:1fr 2fr;
+  gap:20px;
+}
+
+/* glass cards */
+.card{
+  background:rgba(255,255,255,0.25);
+  backdrop-filter:blur(18px);
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 10px 40px rgba(0,0,0,0.15);
+  border:1px solid rgba(255,255,255,0.4);
+}
+
+h2{
+  font-size:18px;
+  margin-bottom:10px;
+  color:#3b1d3f;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  outline:none;
+  margin-top:10px;
+  background:rgba(255,255,255,0.6);
+  color:#2d1b2e;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+
+  background:linear-gradient(90deg,#ff6a88,#ff99ac);
+  color:white;
+  font-weight:500;
+  transition:0.2s;
+}
+
+button:hover{
+  transform:scale(1.03);
+}
+
+/* task list */
+.list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.task{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px;
+  border-radius:12px;
+
+  background:rgba(255,255,255,0.5);
+  border:1px solid rgba(255,255,255,0.6);
+  color:#3b1d3f;
+}
+
+.task.done{
+  text-decoration:line-through;
+  opacity:0.6;
+}
+
+.task button{
+  width:auto;
+  padding:6px 10px;
+  margin-left:5px;
+  font-size:12px;
+  border-radius:8px;
+}
+
+/* mobile */
+@media(max-width:768px){
+  .app{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- INPUT -->
+  <div class="card">
+    <h2>📚 Study Planner</h2>
+
+    <input id="taskInput" placeholder="Add a task..."/>
+    <button onclick="addTask()">Add Task</button>
+  </div>
+
+  <!-- LIST -->
+  <div class="card">
+    <h2>Today's Tasks</h2>
+    <div class="list" id="list"></div>
+  </div>
+
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function save(){
+  localStorage.setItem("tasks",JSON.stringify(tasks));
+}
+
+function addTask(){
+  const input = document.getElementById("taskInput");
+  if(!input.value) return;
+
+  tasks.push({
+    id:Date.now(),
+    text:input.value,
+    done:false
+  });
+
+  input.value="";
+  save();
+  render();
+}
+
+function toggle(id){
+  tasks = tasks.map(t=>{
+    if(t.id===id) t.done=!t.done;
+    return t;
+  });
+
+  save();
+  render();
+}
+
+function removeTask(id){
+  tasks = tasks.filter(t=>t.id!==id);
+  save();
+  render();
+}
+
+function render(){
+  const list=document.getElementById("list");
+  list.innerHTML="";
+
+  tasks.forEach(t=>{
+    const div=document.createElement("div");
+    div.className="task "+(t.done?"done":"");
+
+    div.innerHTML=`
+      <span>${t.text}</span>
+      <div>
+        <button onclick="toggle(${t.id})">✔</button>
+        <button onclick="removeTask(${t.id})">✖</button>
+      </div>
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
